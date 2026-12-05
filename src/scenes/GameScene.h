@@ -6,11 +6,15 @@
 
 #ifndef INC_AUTO_SUGGEST_IDLE_SCENE_H
 #define INC_AUTO_SUGGEST_IDLE_SCENE_H
-#include <Malena/Core/Component.h>
 
-#include <memory>
+#include <Malena/Core/Component.h>
 #include <Malena/Animation/Animate.h>
 
+#include <memory>
+
+#include "../AppManifest.h"
+#include "../AppManifest.h"
+#include "../AppManifest.h"
 #include "../AppManifest.h"
 #include "../components/Header.h"
 #include "../components/Sidebar.h"
@@ -27,8 +31,8 @@ public:
     GameScene() : _header(get(Text::AppTitle)), _puzzle_grid({3, 3}) {
         _puzzle_grid.setSpacing(10.f);
         _randomize_btn.setFont(get(Fonts::Main));
-
-        _randomize_btn.lockTheme();
+        _solve_btn.setFont(get(Fonts::Main));
+        _back_to_start_btn.setFont(get(Fonts::Main));
 
         layout(static_cast<sf::Vector2f>(ml::WindowManager::getWindow().getSize()));
 
@@ -43,6 +47,7 @@ public:
         _puzzle_grid.clearCell(_puzzle_grid.rows() - 1, _puzzle_grid.cols() - 1);
         _puzzle_grid.centerInWindow();
 
+        // Create sidebar menu
         _sidebar.setSize({
             _puzzle_grid.getGlobalBounds().size.x / 1.25f,
             _puzzle_grid.getGlobalBounds().size.y + _puzzle_grid.getGlobalBounds().size.y * (1.f / 3.f)
@@ -59,7 +64,10 @@ public:
         addComponent(_puzzle_grid);
         addComponent(_sidebar);
 
-        _randomize_btn.setSize({_sidebar.getGlobalBounds().size.x - 20.f, 45.f});
+        const sf::Vector2f sidebar_button_size = {_sidebar.getGlobalBounds().size.x - 20.f, 45.f};
+
+        // Setup and add randomize button to sidebar
+        _randomize_btn.setSize(sidebar_button_size);
         _randomize_btn.setString("Randomize Board");
 
         _randomize_btn.onClick([this] {
@@ -83,7 +91,7 @@ public:
 
         _sidebar.addItem(_randomize_btn);
 
-        _solve_btn.setSize({_sidebar.getGlobalBounds().size.x - 20.f, 45.f});
+        _solve_btn.setSize(sidebar_button_size);
         _solve_btn.setString("Solve Board");
 
         _solve_btn.onHover([this] {
@@ -93,14 +101,27 @@ public:
             _solve_btn.setOutlineColor(ml::ThemeManager::get().border);
         });
         _solve_btn.onClick([this] {
-            PuzzlePiece *start_piece = _puzzle_grid.getCell(0, 2);
-            const sf::Vector2f start_pos = start_piece->getPosition();
-            PuzzlePiece *end_piece = _puzzle_grid.getCell(1, 2);
-            start_piece->animate().move(end_piece->getPosition(), 2.f);
-            end_piece->animate().move(start_pos, 2.f);
+            _puzzle_grid.swapCells({0, 2}, {1, 2}, 0.75f);
+            // PuzzlePiece *start_piece = _puzzle_grid.getCell(0, 2);
+            // const sf::Vector2f start_pos = start_piece->getPosition();
+            // PuzzlePiece *end_piece = _puzzle_grid.getCell(1, 2);
+            // start_piece->animate().move(end_piece->getPosition(), 2.f);
+            // end_piece->animate().move(start_pos, 2.f);
         });
 
         _sidebar.addItem(_solve_btn);
+
+        _back_to_start_btn.setSize(sidebar_button_size);
+        _back_to_start_btn.setString("Back to Start");
+
+        _back_to_start_btn.onHover([this] {
+            _back_to_start_btn.setOutlineColor(ml::ThemeManager::get().borderFocus);
+        });
+        _back_to_start_btn.onUnhover([this] {
+            _back_to_start_btn.setOutlineColor(ml::ThemeManager::get().border);
+        });
+
+        _sidebar.addItem(_back_to_start_btn);
 
         GameScene::onThemeApplied(ml::ThemeManager::get());
     }
@@ -123,6 +144,13 @@ public:
         _solve_btn.setCharacterSize(theme.fontSize);
         _solve_btn.setRadius(theme.radius);
         _solve_btn.setOutlineColor(ml::ThemeManager::get().border);
+
+        _back_to_start_btn.setFillColor(theme.surface);
+        _back_to_start_btn.setTextColor(theme.onSurface);
+        _back_to_start_btn.setOutlineThickness(theme.borderThickness);
+        _back_to_start_btn.setCharacterSize(theme.fontSize);
+        _back_to_start_btn.setRadius(theme.radius);
+        _back_to_start_btn.setOutlineColor(ml::ThemeManager::get().border);
     }
 
     void layout(sf::Vector2f size) {
@@ -139,6 +167,7 @@ public:
         });
         _randomize_btn.centerHorizontally(_sidebar);
         _solve_btn.centerHorizontally(_sidebar);
+        _back_to_start_btn.centerHorizontally(_sidebar);
     }
 
     void setBoardDimensions(const unsigned int rows, const unsigned int columns) {
@@ -164,6 +193,7 @@ public:
         });
         _randomize_btn.centerHorizontally(_sidebar);
         _solve_btn.centerHorizontally(_sidebar);
+        _back_to_start_btn.centerHorizontally(_sidebar);
     }
 
     // Required Core overrides
@@ -173,6 +203,8 @@ public:
 
     sf::Vector2f getPosition() const override { return _bg.getPosition(); }
     sf::FloatRect getGlobalBounds() const override { return _bg.getGlobalBounds(); }
+
+    ml::RectangleButtonWith<AppManifest> &getBackToStartButton() { return _back_to_start_btn; }
 
     void onWindowResize(const unsigned int window_x, const unsigned int window_y) override {
         layout({static_cast<float>(window_x), static_cast<float>(window_y)});
@@ -187,6 +219,7 @@ private:
     Sidebar _sidebar;
     ml::RectangleButtonWith<AppManifest> _randomize_btn;
     ml::RectangleButtonWith<AppManifest> _solve_btn;
+    ml::RectangleButtonWith<AppManifest> _back_to_start_btn;
 };
 
 #endif //INC_AUTO_SUGGEST_IDLE_SCENE_H

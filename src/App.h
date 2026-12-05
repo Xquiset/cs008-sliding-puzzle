@@ -95,6 +95,9 @@ public:
             // Switch to solving scene
             setState(State::Solving);
         });
+        _game_scene.getBackToStartButton().onClick([this] {
+            setState(State::Idle);
+        });
     }
 
 private:

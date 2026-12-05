@@ -10,6 +10,7 @@
 #include <vector>
 #include <Malena/Core/Component.h>
 #include <Malena/Core/Core.h>
+#include <Malena/Animation/Animate.h>
 #include "../AppManifest.h"
 
 // Arranges items on a rows x cols grid of equally sized cells. A cell may be
@@ -49,20 +50,26 @@ class PuzzleGrid : public ml::ComponentWith<AppManifest>, public ml::Themeable {
         return size;
     }
 
+    // Determine the current position of a cell
+    [[nodiscard]] sf::Vector2f cellPosition(const unsigned row, const unsigned col) const {
+        const sf::Vector2f cell = cellSize();
+        return {
+            _origin.x + static_cast<float>(col) * (cell.x + _spacing),
+            _origin.y + static_cast<float>(row) * (cell.y + _spacing)
+        };
+    }
+
     // Reposition the grid based on current origin and spacing settings
     void relayout() const {
-        // Get individual cell sizes
-        const sf::Vector2f cell = cellSize();
-
         for (unsigned row = 0; row < _rows; ++row) {
             for (unsigned col = 0; col < _cols; ++col) {
                 // Check we have a valid component stored within the cell, in case of nullptr cell
                 if (auto &item = _cells[index(row, col)]) {
+                    // Cancel any ongoing animations that may be occurring
+                    item->animate().cancel();
+
                     // Reposition item for current origin and spacing
-                    item->setPosition({
-                        _origin.x + static_cast<float>(col) * (cell.x + _spacing),
-                        _origin.y + static_cast<float>(row) * (cell.y + _spacing)
-                    });
+                    item->setPosition(cellPosition(row, col));
                 }
             }
         }
@@ -108,9 +115,16 @@ public:
     // ---- Setters ----
 
     // a and b are {row, col}.
-    void swapCells(const sf::Vector2u a, const sf::Vector2u b) {
-        std::swap(_cells[index(a.x, a.y)], _cells[index(b.x, b.y)]);
-        relayout();
+    void swapCells(const sf::Vector2u a, const sf::Vector2u b, const float seconds) {
+        auto &slot_a = _cells[index(a.x, a.y)];
+        auto &slot_b = _cells[index(b.x, b.y)];
+
+        // Swap the cells in memory
+        std::swap(slot_a, slot_b);
+
+        // Perform the visual swap on the grid
+        if (slot_a) slot_a->animate().move(cellPosition(a.x, a.y), seconds);
+        if (slot_b) slot_b->animate().move(cellPosition(b.x, b.y), seconds);
     }
 
     // Resets the board to the new size
@@ -137,11 +151,13 @@ public:
         return true;
     }
 
+    // Nullify this particular cell
     void clearCell(const unsigned row, const unsigned col) {
         _cells[index(row, col)].reset();
         relayout();
     }
 
+    // Create/overwrite the current cell @ row,col
     void setCell(const unsigned row, const unsigned col, std::unique_ptr<T> item) {
         auto &cell = _cells[index(row, col)];
         if (item) addComponent(*item);
@@ -154,6 +170,7 @@ public:
         relayout();
     }
 
+    // Repositions the entire puzzle grid
     void setPosition(const sf::Vector2f &position) override {
         _origin = position;
         relayout();
@@ -165,6 +182,7 @@ public:
     void onThemeApplied(const ml::Theme &theme) override {
         if (isThemeLocked()) return;
 
+        // Woody background with slight opacity
         _bg.setFillColor(sf::Color(148, 110, 74, 75));
         _bg.setRadius(theme.radius);
     }
