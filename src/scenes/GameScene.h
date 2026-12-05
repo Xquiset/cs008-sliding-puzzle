@@ -1,0 +1,192 @@
+//
+// Created by sk8er on 10/19/2026.
+//
+
+#pragma once
+
+#ifndef INC_AUTO_SUGGEST_IDLE_SCENE_H
+#define INC_AUTO_SUGGEST_IDLE_SCENE_H
+#include <Malena/Core/Component.h>
+
+#include <memory>
+#include <Malena/Animation/Animate.h>
+
+#include "../AppManifest.h"
+#include "../components/Header.h"
+#include "../components/Sidebar.h"
+#include "../components/PuzzleGrid.h"
+#include "../components/PuzzlePiece.h"
+#include "../utils/GameLogic.h"
+#include "../utils/Positioning.h"
+#include "Malena/Graphics/Controls/List.h"
+
+
+class GameScene : public ml::ComponentWith<AppManifest>, public ml::Themeable {
+public:
+    // Defaults puzzle grid to a 3x3 for construction’s sake
+    GameScene() : _header(get(Text::AppTitle)), _puzzle_grid({3, 3}) {
+        _puzzle_grid.setSpacing(10.f);
+        _randomize_btn.setFont(get(Fonts::Main));
+
+        _randomize_btn.lockTheme();
+
+        layout(static_cast<sf::Vector2f>(ml::WindowManager::getWindow().getSize()));
+
+        // Populate grid with random puzzle pieces
+        for (int i = 0; i < _puzzle_grid.rows(); ++i) {
+            for (int j = 0; j < _puzzle_grid.cols(); ++j) {
+                _puzzle_grid.addItem(std::make_unique<PuzzlePiece>(i + j + 1 + 2 * i));
+            }
+        }
+
+        // Clear last grid cell to allow for one empty puzzle space
+        _puzzle_grid.clearCell(_puzzle_grid.rows() - 1, _puzzle_grid.cols() - 1);
+        _puzzle_grid.centerInWindow();
+
+        _sidebar.setSize({
+            _puzzle_grid.getGlobalBounds().size.x / 1.25f,
+            _puzzle_grid.getGlobalBounds().size.y + _puzzle_grid.getGlobalBounds().size.y * (1.f / 3.f)
+        });
+        _sidebar.setRightOf(_puzzle_grid, 125.f);
+        _sidebar.setPosition({
+            _sidebar.getPosition().x,
+            _sidebar.getPosition().y - (_sidebar.getGlobalBounds().size.y - _puzzle_grid.getGlobalBounds().size.y) /
+            2.f,
+        });
+
+        addComponent(_bg);
+        addComponent(_header);
+        addComponent(_puzzle_grid);
+        addComponent(_sidebar);
+
+        _randomize_btn.setSize({_sidebar.getGlobalBounds().size.x - 20.f, 45.f});
+        _randomize_btn.setString("Randomize Board");
+
+        _randomize_btn.onClick([this] {
+            // Rebuild a blank puzzle grid
+            _puzzle_grid.resize(_puzzle_grid.rows(), _puzzle_grid.cols());
+            const auto random_board(GameLogic::generateSolvableBoard(_puzzle_grid.rows(), _puzzle_grid.cols()));
+            for (int i = 0; i < random_board.size(); ++i) {
+                if (random_board[i] == 0) continue;
+
+                int value = random_board[i];
+                _puzzle_grid.setCell(i / _puzzle_grid.cols(), i % _puzzle_grid.cols(),
+                                     std::make_unique<PuzzlePiece>(value));
+            }
+        });
+        _randomize_btn.onHover([this] {
+            _randomize_btn.setOutlineColor(ml::ThemeManager::get().borderFocus);
+        });
+        _randomize_btn.onUnhover([this] {
+            _randomize_btn.setOutlineColor(ml::ThemeManager::get().border);
+        });
+
+        _sidebar.addItem(_randomize_btn);
+
+        _solve_btn.setSize({_sidebar.getGlobalBounds().size.x - 20.f, 45.f});
+        _solve_btn.setString("Solve Board");
+
+        _solve_btn.onHover([this] {
+            _solve_btn.setOutlineColor(ml::ThemeManager::get().borderFocus);
+        });
+        _solve_btn.onUnhover([this] {
+            _solve_btn.setOutlineColor(ml::ThemeManager::get().border);
+        });
+        _solve_btn.onClick([this] {
+            PuzzlePiece *start_piece = _puzzle_grid.getCell(0, 2);
+            const sf::Vector2f start_pos = start_piece->getPosition();
+            PuzzlePiece *end_piece = _puzzle_grid.getCell(1, 2);
+            start_piece->animate().move(end_piece->getPosition(), 2.f);
+            end_piece->animate().move(start_pos, 2.f);
+        });
+
+        _sidebar.addItem(_solve_btn);
+
+        GameScene::onThemeApplied(ml::ThemeManager::get());
+    }
+
+    void onThemeApplied(const ml::Theme &theme) override {
+        if (isThemeLocked()) return;
+
+        _bg.setFillColor(theme.background);
+
+        _randomize_btn.setFillColor(theme.surface);
+        _randomize_btn.setTextColor(theme.onSurface);
+        _randomize_btn.setOutlineThickness(theme.borderThickness);
+        _randomize_btn.setCharacterSize(theme.fontSize);
+        _randomize_btn.setRadius(theme.radius);
+        _randomize_btn.setOutlineColor(ml::ThemeManager::get().border);
+
+        _solve_btn.setFillColor(theme.surface);
+        _solve_btn.setTextColor(theme.onSurface);
+        _solve_btn.setOutlineThickness(theme.borderThickness);
+        _solve_btn.setCharacterSize(theme.fontSize);
+        _solve_btn.setRadius(theme.radius);
+        _solve_btn.setOutlineColor(ml::ThemeManager::get().border);
+    }
+
+    void layout(sf::Vector2f size) {
+        _bg.setSize(size);
+        _header.setSize({size.x, 66.f});
+        _header.setPosition(_bg.getPosition());
+
+        // Reposition and anchor sidebar
+        _sidebar.setRightOf(_puzzle_grid, 125.f);
+        _sidebar.setPosition({
+            _sidebar.getPosition().x,
+            _sidebar.getPosition().y - (_sidebar.getGlobalBounds().size.y - _puzzle_grid.getGlobalBounds().size.y) /
+            2.f,
+        });
+        _randomize_btn.centerHorizontally(_sidebar);
+        _solve_btn.centerHorizontally(_sidebar);
+    }
+
+    void setBoardDimensions(const unsigned int rows, const unsigned int columns) {
+        _puzzle_grid.resize(rows, columns);
+
+        // Recreate all the puzzle pieces
+        for (int i = 0; i < _puzzle_grid.rows(); ++i) {
+            for (int j = 0; j < _puzzle_grid.cols(); ++j) {
+                _puzzle_grid.addItem(std::make_unique<PuzzlePiece>(i + j + (columns - 1) * i + 1));
+            }
+        }
+
+        // Clear last grid cell to allow for one empty puzzle space
+        _puzzle_grid.clearCell(_puzzle_grid.rows() - 1, _puzzle_grid.cols() - 1);
+        _puzzle_grid.centerInWindow();
+
+        // Reposition and anchor sidebar
+        _sidebar.setRightOf(_puzzle_grid, 125.f);
+        _sidebar.setPosition({
+            _sidebar.getPosition().x,
+            _sidebar.getPosition().y - (_sidebar.getGlobalBounds().size.y - _puzzle_grid.getGlobalBounds().size.y) /
+            2.f,
+        });
+        _randomize_btn.centerHorizontally(_sidebar);
+        _solve_btn.centerHorizontally(_sidebar);
+    }
+
+    // Required Core overrides
+    void setPosition(const sf::Vector2f &pos) override {
+        _bg.setPosition(pos);
+    }
+
+    sf::Vector2f getPosition() const override { return _bg.getPosition(); }
+    sf::FloatRect getGlobalBounds() const override { return _bg.getGlobalBounds(); }
+
+    void onWindowResize(const unsigned int window_x, const unsigned int window_y) override {
+        layout({static_cast<float>(window_x), static_cast<float>(window_y)});
+    }
+
+private:
+    ml::RectangleWith<AppManifest> _bg;
+    Header _header;
+
+    PuzzleGrid<PuzzlePiece> _puzzle_grid;
+
+    Sidebar _sidebar;
+    ml::RectangleButtonWith<AppManifest> _randomize_btn;
+    ml::RectangleButtonWith<AppManifest> _solve_btn;
+};
+
+#endif //INC_AUTO_SUGGEST_IDLE_SCENE_H
