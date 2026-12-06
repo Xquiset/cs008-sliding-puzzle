@@ -30,6 +30,7 @@ public:
         _error_message.setCharacterSize(ml::ThemeManager::get().fontSize);
 
         _start_sim_btn.setFont(get(Fonts::Bold));
+        _exit_sim_btn.setFont(get(Fonts::Bold));
 
         _menu_label.setString("Welcome to the automated Sliding Puzzle Solver.");
         _menu_label.setCharacterSize(ml::ThemeManager::get().fontSizeLarge);
@@ -54,6 +55,10 @@ public:
         _start_sim_btn.setCharacterSize(ml::ThemeManager::get().fontSizeLarge);
         _start_sim_btn.setSize({185.f, 65.f});
 
+        _exit_sim_btn.setString("Exit Simulation");
+        _exit_sim_btn.setCharacterSize(ml::ThemeManager::get().fontSizeLarge);
+        _exit_sim_btn.setSize({185.f, 65.f});
+
         layout(static_cast<sf::Vector2f>(ml::WindowManager::getWindow().getSize()));
 
         _header.setPosition(_bg.getPosition());
@@ -74,16 +79,25 @@ public:
         _column_input_label.centerHorizontally(_column_input);
 
         _start_sim_btn.setBelow(_row_input_label, 65.f);
-        _start_sim_btn.centerXInWindow();
+        _start_sim_btn.centerXInWindow(-115.f);
 
         _error_message.setAbove(_start_sim_btn, 35.f);
         _error_message.centerXInWindow();
+
+        _exit_sim_btn.setRightOf(_start_sim_btn, 45.f);
 
         _start_sim_btn.onHover([this] {
             _start_sim_btn.setOutlineColor(ml::ThemeManager::get().borderFocus);
         });
         _start_sim_btn.onUnhover([this] {
             _start_sim_btn.setOutlineColor(ml::ThemeManager::get().border);
+        });
+
+        _exit_sim_btn.onHover([this] {
+            _exit_sim_btn.setOutlineColor(ml::ThemeManager::get().borderFocus);
+        });
+        _exit_sim_btn.onUnhover([this] {
+            _exit_sim_btn.setOutlineColor(ml::ThemeManager::get().border);
         });
 
         addComponent(_bg);
@@ -95,6 +109,7 @@ public:
         addComponent(_column_input);
         addComponent(_column_input_label);
         addComponent(_start_sim_btn);
+        addComponent(_exit_sim_btn);
         addComponent(_error_message);
 
         MenuScene::onThemeApplied(ml::ThemeManager::get());
@@ -107,6 +122,10 @@ public:
 
     ml::RectangleButtonWith<AppManifest> &startSimButton() {
         return _start_sim_btn;
+    }
+
+    ml::RectangleButtonWith<AppManifest> &exitSimButton() {
+        return _exit_sim_btn;
     }
 
     ml::TextInputWith<AppManifest> &rowInput() {
@@ -132,6 +151,11 @@ public:
         _start_sim_btn.setRadius(theme.radius);
         _start_sim_btn.setOutlineColor(theme.border);;
         _start_sim_btn.setOutlineThickness(theme.borderThickness);
+
+        _exit_sim_btn.setFillColor(theme.onPrimary);
+        _exit_sim_btn.setRadius(theme.radius);
+        _exit_sim_btn.setOutlineColor(theme.border);;
+        _exit_sim_btn.setOutlineThickness(theme.borderThickness);
 
         _error_message.setFillColor(theme.error);
     }
@@ -174,6 +198,7 @@ private:
     ml::Text _error_message;
 
     ml::RectangleButtonWith<AppManifest> _start_sim_btn;
+    ml::RectangleButtonWith<AppManifest> _exit_sim_btn;
 };
 
 #endif //SLIDING_PUZZLE_MENU_SCENE_H

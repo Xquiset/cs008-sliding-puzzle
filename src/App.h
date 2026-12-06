@@ -94,6 +94,10 @@ public:
             // Switch to solving scene
             setState(State::Solving);
         });
+        _menu_scene.exitSimButton().onClick([] {
+            ml::WindowManager::getWindow().close();
+        });
+
         _game_scene.getBackToStartButton().onClick([this] {
             setState(State::Idle);
         }, false);
