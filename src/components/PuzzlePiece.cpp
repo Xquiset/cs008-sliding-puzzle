@@ -36,6 +36,10 @@ sf::FloatRect PuzzlePiece::getGlobalBounds() const {
     return _bg.getGlobalBounds();
 }
 
+unsigned int PuzzlePiece::getValue() const {
+    return _value;
+}
+
 void PuzzlePiece::setSize(const sf::Vector2f &size) {
     _bg.setSize(size);
     _bg.centerText(_label);

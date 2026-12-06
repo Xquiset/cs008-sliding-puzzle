@@ -13,9 +13,6 @@
 #include <memory>
 
 #include "../AppManifest.h"
-#include "../AppManifest.h"
-#include "../AppManifest.h"
-#include "../AppManifest.h"
 #include "../components/Header.h"
 #include "../components/Sidebar.h"
 #include "../components/PuzzleGrid.h"
@@ -73,6 +70,8 @@ public:
         _randomize_btn.onClick([this] {
             // Rebuild a blank puzzle grid
             _puzzle_grid.resize(_puzzle_grid.rows(), _puzzle_grid.cols());
+            stopPlayback();
+
             const auto random_board(GameLogic::generateSolvableBoard(_puzzle_grid.rows(), _puzzle_grid.cols()));
             for (int i = 0; i < random_board.size(); ++i) {
                 if (random_board[i] == 0) continue;
@@ -101,12 +100,31 @@ public:
             _solve_btn.setOutlineColor(ml::ThemeManager::get().border);
         });
         _solve_btn.onClick([this] {
-            _puzzle_grid.swapCells({0, 2}, {1, 2}, 0.75f);
-            // PuzzlePiece *start_piece = _puzzle_grid.getCell(0, 2);
-            // const sf::Vector2f start_pos = start_piece->getPosition();
-            // PuzzlePiece *end_piece = _puzzle_grid.getCell(1, 2);
-            // start_piece->animate().move(end_piece->getPosition(), 2.f);
-            // end_piece->animate().move(start_pos, 2.f);
+            // Playing current solution guard
+            if (_playing) return;
+
+            // Convert puzzle grid to board vector
+            std::vector<int> current_board;
+            for (int i = 0; i < _puzzle_grid.rows(); ++i) {
+                for (int j = 0; j < _puzzle_grid.cols(); ++j) {
+                    PuzzlePiece *piece = _puzzle_grid.getCell(i, j);
+                    if (!piece) {
+                        current_board.emplace_back(0);
+                    } else {
+                        current_board.emplace_back(piece->getValue());
+                    }
+                }
+            }
+
+            _playback = GameLogic::solveBoard(current_board, _puzzle_grid.rows(), _puzzle_grid.cols());
+
+            // Traversal path had no results for some reason ????
+            if (_playback.empty()) return;
+
+            _blank_index = std::find(current_board.begin(), current_board.end(), 0) - current_board.begin();
+            _playback_step = 0;
+            _playing = true;
+            playNextStep();
         });
 
         _sidebar.addItem(_solve_btn);
@@ -114,6 +132,9 @@ public:
         _back_to_start_btn.setSize(sidebar_button_size);
         _back_to_start_btn.setString("Back to Start");
 
+        _back_to_start_btn.onClick([this] {
+            stopPlayback();
+        });
         _back_to_start_btn.onHover([this] {
             _back_to_start_btn.setOutlineColor(ml::ThemeManager::get().borderFocus);
         });
@@ -172,6 +193,7 @@ public:
 
     void setBoardDimensions(const unsigned int rows, const unsigned int columns) {
         _puzzle_grid.resize(rows, columns);
+        stopPlayback();
 
         // Recreate all the puzzle pieces
         for (int i = 0; i < _puzzle_grid.rows(); ++i) {
@@ -211,6 +233,29 @@ public:
     }
 
 private:
+    void playNextStep() {
+        if (!_playing || _playback_step >= _playback.size()) {
+            _playing = false;
+            return;
+        }
+
+        const Board &next = _playback[_playback_step++];
+        const unsigned cols = _puzzle_grid.cols();
+        const unsigned to = std::find(next.begin(), next.end(), 0) - next.begin();
+
+        const sf::Vector2u from_cell{_blank_index / cols, _blank_index % cols};
+        const sf::Vector2u to_cell{to / cols, to % cols};
+        _blank_index = to;
+
+        _puzzle_grid.swapCells(from_cell, to_cell, 0.25f, [this] { playNextStep(); });
+    }
+
+    void stopPlayback() {
+        _playing = false;
+        _playback.clear();
+        _playback_step = 0;
+    }
+
     ml::RectangleWith<AppManifest> _bg;
     Header _header;
 
@@ -220,6 +265,11 @@ private:
     ml::RectangleButtonWith<AppManifest> _randomize_btn;
     ml::RectangleButtonWith<AppManifest> _solve_btn;
     ml::RectangleButtonWith<AppManifest> _back_to_start_btn;
+
+    std::vector<Board> _playback;
+    std::size_t _playback_step = 0;
+    unsigned _blank_index = 0;
+    bool _playing = false;
 };
 
 #endif //INC_AUTO_SUGGEST_IDLE_SCENE_H

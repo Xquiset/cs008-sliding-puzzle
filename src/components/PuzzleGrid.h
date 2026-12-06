@@ -7,6 +7,9 @@
 #ifndef SLIDING_PUZZLE_PUZZLE_GRID_H
 #define SLIDING_PUZZLE_PUZZLE_GRID_H
 
+#include <functional>
+#include <memory>
+#include <algorithm>
 #include <vector>
 #include <Malena/Core/Component.h>
 #include <Malena/Core/Core.h>
@@ -115,7 +118,8 @@ public:
     // ---- Setters ----
 
     // a and b are {row, col}.
-    void swapCells(const sf::Vector2u a, const sf::Vector2u b, const float seconds) {
+    void swapCells(const sf::Vector2u a, const sf::Vector2u b, const float seconds,
+                   std::function<void()> onComplete = {}) {
         auto &slot_a = _cells[index(a.x, a.y)];
         auto &slot_b = _cells[index(b.x, b.y)];
 
@@ -123,8 +127,13 @@ public:
         std::swap(slot_a, slot_b);
 
         // Perform the visual swap on the grid
-        if (slot_a) slot_a->animate().move(cellPosition(a.x, a.y), seconds);
-        if (slot_b) slot_b->animate().move(cellPosition(b.x, b.y), seconds);
+        if (slot_a) {
+            slot_a->animate().move(cellPosition(a.x, a.y), seconds, ml::Easing::EaseOutCubic, std::move(onComplete));
+            onComplete = nullptr;
+        }
+        if (slot_b)
+            slot_b->animate().move(cellPosition(b.x, b.y), seconds, ml::Easing::EaseOutCubic,
+                                   std::move(onComplete));
     }
 
     // Resets the board to the new size

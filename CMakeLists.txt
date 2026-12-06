@@ -19,10 +19,6 @@ FetchContent_MakeAvailable(malena)
 add_executable(sliding_puzzle main.cpp
         src/AppManifest.h
         src/App.h
-        src/objects/FileSystem.cpp
-        src/objects/FileSystem.h
-        src/objects/Graph.h
-        src/objects/Graph.cpp
         src/components/Header.cpp
         src/components/Card.cpp
         src/scenes/MenuScene.h

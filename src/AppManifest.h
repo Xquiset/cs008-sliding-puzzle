@@ -16,8 +16,8 @@ public:
 
     static constexpr auto version = "1.0.0";
 
-    static constexpr auto MAX_ROWS = 5;
-    static constexpr auto MAX_COLS = 5;
+    static constexpr auto MAX_ROWS = 4;
+    static constexpr auto MAX_COLS = 4;
     static constexpr auto MIN_ROWS = 2;
     static constexpr auto MIN_COLS = 2;
 

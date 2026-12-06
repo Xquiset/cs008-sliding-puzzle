@@ -11,10 +11,7 @@
 #include <Malena/Traits/Theme/Themeable.h>
 
 #include "../AppManifest.h"
-#include "../AppManifest.h"
 #include "../components/Header.h"
-#include "../components/Card.h"
-#include "../components/PuzzleGrid.h"
 
 class MenuScene : public ml::ComponentWith<AppManifest>, public ml::Themeable {
 public:
@@ -171,7 +168,6 @@ private:
     ml::Text _column_input_label;
 
     Header _header;
-    Card _menu_card;
 
     ml::Text _menu_label;
     ml::Text _menu_sub_label;

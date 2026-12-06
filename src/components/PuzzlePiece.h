@@ -26,6 +26,8 @@ public:
 
     sf::FloatRect getGlobalBounds() const override;
 
+    unsigned int getValue() const;
+
     // ---- Setters ----
     void setPosition(const sf::Vector2f &position) override;
 

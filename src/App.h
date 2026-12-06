@@ -7,7 +7,6 @@
 
 #include "AppManifest.h"
 #include "Malena/Engine/App/Application.h"
-#include "objects/FileSystem.h"
 #include "scenes/GameScene.h"
 #include "scenes/MenuScene.h"
 
@@ -97,7 +96,7 @@ public:
         });
         _game_scene.getBackToStartButton().onClick([this] {
             setState(State::Idle);
-        });
+        }, false);
     }
 
 private:
