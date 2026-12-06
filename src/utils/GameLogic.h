@@ -162,6 +162,8 @@ public:
         return board;
     }
 
+    // Theoretically solves any n x m puzzle board using the A* Path finding algorithm
+    // with manhattan distance as the heuristic functions.
     // Returns the vector of boards to traverse from the starting board to the goal state board
     static std::vector<Board>
     solveBoard(const Board &starting_board, const int rows, const int cols) {

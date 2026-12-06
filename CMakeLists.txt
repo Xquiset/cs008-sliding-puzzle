@@ -25,7 +25,6 @@ add_executable(sliding_puzzle main.cpp
         src/components/PuzzlePiece.cpp
         src/components/PuzzlePiece.h
         src/components/PuzzleGrid.h
-        src/utils/Positioning.h
         src/components/Sidebar.cpp
         src/components/Sidebar.h
         src/utils/GameLogic.h)

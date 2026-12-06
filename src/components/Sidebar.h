@@ -33,9 +33,6 @@ public:
 
     void addItem(Core &item);
 
-    void addMenuItem(const std::string &label, const std::string &description = "",
-                     const std::function<void()> &callback = nullptr);
-
     // Malena require overrides
     void onThemeApplied(const ml::Theme &theme) override;
 

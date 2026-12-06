@@ -107,9 +107,6 @@ private:
     Scenes _scenes;
     GameScene _game_scene;
     MenuScene _menu_scene;
-
-    // FileSystem singleton
-    // FileSystem _fs;
 };
 
 #endif //SLIDING_PUZZLE_H
