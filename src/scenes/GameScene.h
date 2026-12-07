@@ -45,10 +45,10 @@ public:
 
         // Create sidebar menu
         _sidebar.setSize({
-            _puzzle_grid.getGlobalBounds().size.x / 1.25f,
-            _puzzle_grid.getGlobalBounds().size.y + _puzzle_grid.getGlobalBounds().size.y * (1.f / 3.f)
+            _puzzle_grid.getGlobalBounds().size.x / 1.5f,
+            185.f
         });
-        _sidebar.setRightOf(_puzzle_grid, 75.f);
+        _sidebar.setRightOf(_puzzle_grid, 25.f);
         _sidebar.setPosition({
             _sidebar.getPosition().x,
             _sidebar.getPosition().y - (_sidebar.getGlobalBounds().size.y - _puzzle_grid.getGlobalBounds().size.y) /
@@ -179,7 +179,7 @@ public:
         _header.setPosition(_bg.getPosition());
 
         // Reposition and anchor sidebar
-        _sidebar.setRightOf(_puzzle_grid, 125.f);
+        _sidebar.setRightOf(_puzzle_grid, 25.f);
         _sidebar.setPosition({
             _sidebar.getPosition().x,
             _sidebar.getPosition().y - (_sidebar.getGlobalBounds().size.y - _puzzle_grid.getGlobalBounds().size.y) /
@@ -206,7 +206,7 @@ public:
         _puzzle_grid.centerInWindow();
 
         // Reposition and anchor sidebar
-        _sidebar.setRightOf(_puzzle_grid, 125.f);
+        _sidebar.setRightOf(_puzzle_grid, 25.f);
         _sidebar.setPosition({
             _sidebar.getPosition().x,
             _sidebar.getPosition().y - (_sidebar.getGlobalBounds().size.y - _puzzle_grid.getGlobalBounds().size.y) /
